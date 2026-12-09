@@ -37,14 +37,15 @@ Keys are not invented by the tool: it reads the game's own key layout
    questions the first time and remembers the answers in `config.cmd`:
 
    ```
-   Path to the file: B:\Gimzzy-Larp\Gimzzy-Larp\bin\bindings.ini
-   Start command:    powershell -NoProfile -ExecutionPolicy Bypass -File "B:\Gimzzy-Larp\Gimzzy-Larp\bin\launch.ps1" -SeriesS
+   Path to the file or the build folder: D:\Games\<build>\bin\bindings.ini
+   Start command:    powershell -NoProfile -ExecutionPolicy Bypass -File "D:\Games\<build>\bin\launch.ps1" -SeriesS
    ```
 
-   - **Path to the file** — the key layout the game reads. Names differ between
-     builds: `bin\bindings.ini`, sometimes `controls.ini`, sometimes in the build
-     folder itself. The console says when the file is missing or holds no
-     `Name = Key` lines.
+   - **Path** — the key layout the game reads. Names and places differ between
+     builds: `bin\bindings.ini`, `controls.ini`, sometimes a file in the build
+     folder itself. A **build folder** can be given instead: the usual names
+     inside it are tried and the first one that holds `Name = Key` lines is
+     taken. The console says what it tried when nothing is found.
    - **Start command** — optional. Press Enter to start the game yourself; then
      the pad just runs and this window stays open.
 
