@@ -35,7 +35,8 @@ if exist "%BIND%.padbak" copy /y "%BIND%.padbak" "%BIND%" >nul
 copy /y "%BIND%" "%BIND%.padbak" >nul
 taskkill /im wayman-soft-lmb.exe /f >nul 2>&1
 start "wayman-soft-lmb" /min "%HERE%dist\wayman-soft-lmb.exe" --soft-right %LEVEL% --soft-key F7 "%BIND%"
-timeout /t 2 >nul
+rem 2 s: ping sleeps without needing a console (timeout refuses redirected input)
+ping -n 3 127.0.0.1 >nul
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$p='%BIND%'; (Get-Content -LiteralPath $p) | Where-Object { $_ -notmatch '^\s*RT\s*=' } | Set-Content -LiteralPath $p"
 
 if not defined LAUNCH (
