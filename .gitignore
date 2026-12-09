@@ -2,4 +2,6 @@ bin/
 obj/
 dist/
 *.zip
+config.cmd
+*.padbak
 *.user

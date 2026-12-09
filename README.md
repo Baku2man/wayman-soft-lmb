@@ -17,7 +17,7 @@ F7 (held)      = 40 %      the soft pull, the level you set
 F4 / F5        = -/+ 5 %   tuned live, no restart
 ```
 
-Keys are not invented by the tool: it reads the game's own `bindings.ini`
+Keys are not invented by the tool: it reads the game's own key layout
 (`Output = Key` lines), so your layout stays exactly as it is.
 
 ## Requirements
@@ -29,41 +29,41 @@ Keys are not invented by the tool: it reads the game's own `bindings.ini`
   `ViGEmBus_1.22.0_x64_x86_arm64.exe`.
 - Nothing else. The exe is self-contained, no .NET install needed.
 
-## Quick start with a Gimzzy / larp-style build
+## Install and first run
 
 1. Install ViGEmBus (link above) and reboot.
 2. Unpack this folder anywhere, for example `B:\tools\wayman-soft-lmb`.
-3. Open `settings.cmd` in Notepad. Change one line — `GAME` — to the build
-   folder, the one that holds `bin\launch.ps1`. For example:
+3. Double-click `soft-lmb-wayman.cmd`. No file to edit — the console asks two
+   questions the first time and remembers the answers in `config.cmd`:
 
    ```
-   set "GAME=B:\Gimzzy-Larp\Gimzzy-Larp"
+   Path to the file: B:\Gimzzy-Larp\Gimzzy-Larp\bin\bindings.ini
+   Start command:    powershell -NoProfile -ExecutionPolicy Bypass -File "B:\Gimzzy-Larp\Gimzzy-Larp\bin\launch.ps1" -SeriesS
    ```
 
-   `BIND` and `LAUNCH` are built from it and normally need no change.
-4. Double-click `soft-lmb-wayman.cmd`.
+   - **Path to the file** — the key layout the game reads. Names differ between
+     builds: `bin\bindings.ini`, sometimes `controls.ini`, sometimes in the build
+     folder itself. The console says when the file is missing or holds no
+     `Name = Key` lines.
+   - **Start command** — optional. Press Enter to start the game yourself; then
+     the pad just runs and this window stays open.
 
-That starts the virtual pad, waits two seconds, removes the game's own trigger
-line from `bin\bindings.ini` for the session, and then starts the build the same
-way its launcher does (`bin\launch.ps1 -SeriesS`).
+4. Next runs skip the questions and start straight away.
 
-Play as usual — WASD, mouse look, everything stays as in the build. In the
-minigame hold **F7** and nudge the level with **F4** / **F5** until the needle
-sits in the zone. Close the game when done: the pad stops and the trigger line
-comes back.
+Move the game, or pointed at the wrong file? Run `setup.cmd` — it asks again.
 
-If your build starts another way, set `LAUNCH` instead — examples are in
-`settings.cmd` (`bin\menu.ps1`, or `play.cmd` in the build folder).
-
-## Levels
+## Use
 
 ```
-soft-lmb-wayman.cmd          level 40 %
-soft-lmb-wayman.cmd 0.55     level 55 %
+soft-lmb-wayman.cmd          pad + game, level 40 %
+soft-lmb-wayman.cmd 0.55     the same, level 55 %
 pad-only.cmd 0.4             pad only, game already running
 ```
 
-The current level goes to `%TEMP%\wayman-soft-lmb.log` as you change it.
+In the minigame hold **F7** and nudge the level with **F4** / **F5** until the
+needle sits in the zone. The level goes to `%TEMP%\wayman-soft-lmb.log` as you
+change it. Close the game when done: the pad stops and the layout file comes
+back.
 
 ## Why the trigger line is removed from the layout
 
@@ -77,15 +77,17 @@ session, and puts the copy back when the game ends.
 ## Limits
 
 - Sticks are digital (WASD-style), not analog: keys are mapped, not movement.
-- Only the `Output = Key` layout format is read (the `X = Space` style). Builds
-  that use the other format (`jump = Space`) are not read; point `BIND` at a
-  layout in the `Output = Key` form.
+- Only the `Output = Key` layout format is read (the `X = Space` style). A build
+  whose layout is written the other way round (`jump = Space`) is not read; the
+  console warns when the file has no `Name = Key` lines at all.
 - The level lasts as long as the tool runs; the script sets it at start.
+- A saved path holding `&`, `|` or `^` may not survive saving; such paths are
+  rare.
 - If the game is killed from Task Manager, the layout may stay without its `RT`
   line. Copy `<file>.padbak` back over it.
 - F4 / F5 / F7 must be free in your layout. In the Gimzzy 4.0 build F7 also
   opens the frame-generation menu, so while the pad runs use F4 / F5 for
-  tuning, or start `pad-only.cmd` and pass another key to the exe.
+  tuning, or start the exe yourself with another key.
 
 ## Troubleshooting
 
@@ -98,18 +100,20 @@ session, and puts the copy back when the game ends.
 01:22:01 RT 255
 ```
 
-- Game shows 100 % while F7 is held → the `RT` line is still in the layout file,
-  so the tool was started without the script.
+- Game shows 100 % while F7 is held → the `RT` line was still in the layout, so
+  the game was started without `soft-lmb-wayman.cmd`.
 - `ViGEmBus is not there` → the driver is missing or stopped; check with
   `sc query ViGEmBus`.
-- `no key layout at ...` → `BIND` in `settings.cmd` does not point at a file.
+- Wrong file remembered → run `setup.cmd`.
 
 ## Files
 
 ```
 soft-lmb-wayman.cmd         pad + game, restores the layout at the end
 pad-only.cmd                pad only
-settings.cmd                GAME path, and BIND / LAUNCH if you need them
+setup.cmd                   asks again where the layout is / how the game starts
+find-paths.cmd              the questions and the saved answers (config.cmd)
+config.cmd                  created by the first run; safe to delete
 dist\wayman-soft-lmb.exe    the tool (self-contained)
 Program.cs                  source
 wayman-soft-lmb.csproj      source project
