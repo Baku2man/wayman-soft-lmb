@@ -9,7 +9,7 @@ using Nefarius.ViGEm.Client;
 using Nefarius.ViGEm.Client.Targets;
 using Nefarius.ViGEm.Client.Targets.Xbox360;
 
-namespace Cnf
+namespace WaymanSoftLmb
 {
     /// Exposes the keyboard as a real Xbox 360 pad. Some games press the pad's
     /// buttons from a mapped keyboard only while no pad is present, and read a
@@ -141,7 +141,7 @@ namespace Cnf
 
             byte Digit(double v) => (byte)Math.Round(Math.Clamp(v, 0, 1) * 255);
             bool minusHeld = false, plusHeld = false;
-            var logPath = Path.Combine(Path.GetTempPath(), "cnf.log");
+            var logPath = Path.Combine(Path.GetTempPath(), "wayman-soft-lmb.log");
             File.WriteAllText(logPath, DateTime.Now.ToString("HH:mm:ss") + " start, soft " +
                 softRight.ToString("0.00", CultureInfo.InvariantCulture) + " on " + softKeyName + "\n");
             void Say(string text)

@@ -1,22 +1,24 @@
-# CNF — keyboard trigger with a partial pull
+# Soft LMB for the Wayman first mission minigame
 
-A small Windows tool that exposes the keyboard as a real Xbox 360 pad and lets
-the right trigger rest at a chosen percentage.
+A tiny Windows tool that holds the left mouse button at a **partial** pull, so
+the Wayman first mission minigame can be played on a keyboard.
 
-Why: in some games a pad control asks for a *held partial* pull — "keep the
-needle in the zone", a throttle, a pressure bar. A keyboard is on or off, so the
-game only ever sees 0 % or 100 % and the zone cannot be hit. With CNF the trigger
-sits at 40 % (or whatever you set) while you hold one key, and stays at 100 % for
-a normal click, so everything else keeps working.
+That minigame wants the trigger held part way, with the needle kept inside a
+zone. A keyboard is on or off, so the game only ever sees 0 % or 100 %: the
+needle slams to the end and the zone cannot be held. This tool connects a
+virtual Xbox 360 pad and keeps the right trigger at a chosen level while one key
+is held — the game then sees a real analog value.
 
-The key layout is not invented by the tool: it reads the game's own
-`bindings.ini` (`Output = Key` lines), so nothing about your controls changes.
+Tested on **Gimzzy 4.0**.
 
 ```
-LMB            = 100 %   normal press, shooting, throttle
-F7 (held)      = the set level, 40 % by default
-F4 / F5        = level -/+ 5 %, applied at once, no restart
+LMB            = 100 %     normal press: shooting, throttle, starting a car
+F7 (held)      = 40 %      the soft pull, the level you set
+F4 / F5        = -/+ 5 %   tuned live, no restart
 ```
+
+Keys are not invented by the tool: it reads the game's own `bindings.ini`
+(`Output = Key` lines), so your layout stays exactly as it is.
 
 ## Requirements
 
@@ -30,44 +32,50 @@ F4 / F5        = level -/+ 5 %, applied at once, no restart
 ## Install
 
 1. Install ViGEmBus and reboot.
-2. Unpack this folder anywhere, for example `B:\tools\cnf`.
+2. Unpack this folder anywhere, for example `B:\tools\wayman-soft-lmb`.
 3. Open `settings.cmd` and set:
-   - `BIND` — the key layout file your game reads;
-   - `LAUNCH` — the command that starts the game (leave it empty if you prefer
-     to start the game yourself).
+   - `BIND` — the key layout file the game reads;
+   - `LAUNCH` — the command that starts the game (leave it empty to start the
+     game yourself).
 
 ## Use
 
 ```
-play-pad.cmd             pad + game, level 40 %
-play-pad.cmd 0.55        the same, level 55 %
-pad-only.cmd 0.4         pad only, no game
+soft-lmb-wayman.cmd          pad + game, level 40 %
+soft-lmb-wayman.cmd 0.55     the same, level 55 %
+pad-only.cmd 0.4             pad only, no game
 ```
 
-In the game: hold **F7** for the partial pull, **F4** / **F5** to tune it live.
-The current level goes to `%TEMP%\cnf.log` as you change it.
+In the game: hold **F7** for the soft pull, **F4** / **F5** to tune it while the
+minigame runs. The level is written to `%TEMP%\wayman-soft-lmb.log` as you
+change it.
+
+Typical run: start the game, get to the minigame, hold F7, nudge with F4 / F5
+until the needle sits in the zone.
 
 ## Why the trigger line is removed from the layout
 
-Many pad-mapping layers translate the keyboard to pad buttons only while no pad
-is connected. Once a real or virtual pad appears, the layer's own mapping stops
-— but if its `RT` line is still in the layout file, both sources press the same
-trigger and the game takes the stronger one, which is 100 %. So `play-pad.cmd`
-copies the layout to `<file>.padbak`, drops the `RT` line for the session, and
-puts the copy back when the game ends.
+The layer that maps the keyboard to pad buttons stops doing so once any pad is
+connected — otherwise the keyboard and the pad would fight. But its own `RT`
+line stays in the layout file, so both sources press the same trigger and the
+game takes the stronger one: 100 %, which is exactly what breaks the minigame.
+So the script copies the layout to `<file>.padbak`, drops the `RT` line for the
+session, and puts the copy back when the game ends.
 
 ## Limits
 
 - Sticks are digital (WASD-style), not analog: keys are mapped, not movement.
 - Only the `Output = Key` layout format is read.
-- The level lasts as long as the tool runs; `play-pad.cmd` sets it at start.
+- The level lasts as long as the tool runs; the script sets it at start.
 - If the game is killed from Task Manager, the layout may stay without its `RT`
   line. Copy `<file>.padbak` back over it.
-- F4 / F5 / F7 must be free in your layout (they are in the stock one).
+- F4 / F5 / F7 must be free in your layout. In the Gimzzy 4.0 build F7 also
+  opens the frame-generation menu, so while the pad runs use F4 / F5 for
+  tuning, or start `pad-only.cmd` with another key.
 
 ## Troubleshooting
 
-`%TEMP%\cnf.log`:
+`%TEMP%\wayman-soft-lmb.log`:
 
 ```
 01:14:43 start, soft 0.40 on F7
@@ -77,19 +85,19 @@ puts the copy back when the game ends.
 ```
 
 - Game shows 100 % while F7 is held → the `RT` line is still in the layout file,
-  so the tool was started without `play-pad.cmd`.
+  so the tool was started without the script.
 - `ViGEmBus is not there` → the driver is missing or stopped; check with
   `sc query ViGEmBus`.
 
 ## Files
 
 ```
-play-pad.cmd          pad + game, restores the layout at the end
-pad-only.cmd          pad only
-settings.cmd          BIND and LAUNCH paths
-dist\cnf.exe          the tool (self-contained)
-Program.cs            source
-cnf.csproj            source project
+soft-lmb-wayman.cmd    pad + game, restores the layout at the end
+pad-only.cmd           pad only
+settings.cmd           BIND and LAUNCH paths
+dist\wayman-soft-lmb.exe   the tool (self-contained)
+Program.cs             source
+wayman-soft-lmb.csproj source project
 ```
 
 Rebuild after editing the source (stop the pad first, it locks the exe):
@@ -107,5 +115,5 @@ afterwards.
 
 ## Licence
 
-CNF source: MIT. Uses [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)
-(MIT) and the ViGEmBus driver (BSD-3-Clause).
+MIT. Uses [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT)
+and the ViGEmBus driver (BSD-3-Clause).

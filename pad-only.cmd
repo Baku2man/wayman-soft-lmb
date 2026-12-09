@@ -11,8 +11,8 @@ if not defined BIND (
 )
 set "LEVEL=%~1"
 if "%LEVEL%"=="" set "LEVEL=0.4"
-taskkill /im cnf.exe /f >nul 2>&1
+taskkill /im wayman-soft-lmb.exe /f >nul 2>&1
 echo pad running: LMB = 100 %%, hold F7 = %LEVEL%, F4 / F5 change it
 echo close this window or press Ctrl+C to stop
-"%HERE%dist\cnf.exe" --soft-right %LEVEL% --soft-key F7 "%BIND%"
+"%HERE%dist\wayman-soft-lmb.exe" --soft-right %LEVEL% --soft-key F7 "%BIND%"
 endlocal
